@@ -1,0 +1,14 @@
+{
+  "name": "rps-game",
+  "version": "1.0.0",
+  "description": "Rock Paper Scissors multiplayer game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3",
+    "express": "^4.18.2"
+  }
+}

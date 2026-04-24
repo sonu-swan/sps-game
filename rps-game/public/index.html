@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⚔️ RPS ARENA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #ff3c6e;
+    --accent2: #00e5ff;
+    --accent3: #ffe600;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --stone: #ff6b35;
+    --scissors: #00e5ff;
+    --paper: #ffe600;
+    --win: #00ff88;
+    --lose: #ff3c6e;
+    --tie: #a78bfa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(255,60,110,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 90%, rgba(0,229,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(255,60,110,0.5);
+  }
+
+  .nav-links { display: flex; gap: 8px; }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 7px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active, .nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255,60,110,0.08);
+  }
+
+  /* ---- PAGES ---- */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ---- SETUP PAGE ---- */
+  #setup-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 60px);
+    padding: 40px 20px;
+  }
+
+  #setup-page.page { display: none; }
+  #setup-page.page.active { display: flex; }
+
+  .setup-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .setup-title span:nth-child(1) { color: var(--stone); }
+  .setup-title span:nth-child(2) { color: var(--text); }
+  .setup-title span:nth-child(3) { color: var(--scissors); }
+
+  .setup-sub {
+    color: var(--muted);
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .setup-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .setup-card h3 {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  .player-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .player-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .player-label .badge {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    font-size: 0.7rem;
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  .p1 .badge { background: var(--accent); color: #fff; }
+  .p2 .badge { background: var(--accent2); color: #000; }
+
+  .player-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .player-input:focus { border-color: var(--accent); }
+  .player-input.p2-field:focus { border-color: var(--accent2); }
+
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #ff6b35);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,60,110,0.4);
+  }
+
+  .start-btn:active { transform: translateY(0); }
+
+  /* ---- GAME PAGE ---- */
+  #game-page { padding: 32px 20px; max-width: 1000px; margin: 0 auto; }
+  #game-page.page { display: none; }
+  #game-page.page.active { display: block; }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .score-block {
+    padding: 16px 28px;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .score-block.p1-score { border-right: 1px solid var(--border); }
+  .score-block.p2-score { border-left: 1px solid var(--border); }
+
+  .score-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .score-name.p1 { color: var(--accent); }
+  .score-name.p2 { color: var(--accent2); }
+
+  .score-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .score-block.p1-score .score-num { color: var(--accent); }
+  .score-block.p2-score .score-num { color: var(--accent2); }
+
+  .score-divider {
+    padding: 0 20px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .round-indicator {
+    font-family: 'Black Ops One', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .round-indicator span {
+    display: block;
+    font-size: 2rem;
+    color: var(--accent3);
+    line-height: 1;
+  }
+
+  /* ---- ARENA ---- */
+  .arena {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 32px;
+  }
+
+  .player-zone { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+  .player-zone-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .player-zone.zone-p1 .player-zone-title { color: var(--accent); }
+  .player-zone.zone-p2 .player-zone-title { color: var(--accent2); }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    width: 100%;
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+
+  .choice-btn.stone::before { background: linear-gradient(135deg, rgba(255,107,53,0.15), transparent); }
+  .choice-btn.scissors::before { background: linear-gradient(135deg, rgba(0,229,255,0.15), transparent); }
+  .choice-btn.paper::before { background: linear-gradient(135deg, rgba(255,230,0,0.15), transparent); }
+
+  .choice-btn:hover::before, .choice-btn.selected::before { opacity: 1; }
+
+  .choice-btn:hover {
+    transform: translateX(4px);
+    border-color: var(--accent);
+  }
+
+  .zone-p2 .choice-btn:hover { transform: translateX(-4px); }
+
+  .choice-btn.selected.stone { border-color: var(--stone); box-shadow: 0 0 16px rgba(255,107,53,0.4); }
+  .choice-btn.selected.scissors { border-color: var(--scissors); box-shadow: 0 0 16px rgba(0,229,255,0.4); }
+  .choice-btn.selected.paper { border-color: var(--paper); box-shadow: 0 0 16px rgba(255,230,0,0.4); }
+
+  .choice-btn:disabled { cursor: default; opacity: 0.6; }
+  .choice-btn:disabled:hover { transform: none; border-color: var(--border); }
+  .choice-btn.selected:disabled { opacity: 1; }
+
+  .choice-emoji { font-size: 1.8rem; }
+  .choice-label { flex: 1; text-align: left; }
+  .zone-p2 .choice-label { text-align: right; }
+  .zone-p2 .choice-btn { flex-direction: row-reverse; }
+
+  .vs-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 48px;
+  }
+
+  .vs-text {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2rem;
+    color: var(--border);
+    letter-spacing: 4px;
+  }
+
+  /* ---- FIGHT BUTTON ---- */
+  .fight-wrap {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .fight-btn {
+    padding: 16px 60px;
+    background: linear-gradient(135deg, var(--accent3), #ff9900);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    color: #000;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .fight-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255,230,0,0.4);
+  }
+
+  .fight-btn:disabled { opacity: 0.3; cursor: default; transform: none; box-shadow: none; }
+
+  /* ---- ROUND RESULT ---- */
+  .round-result {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+    text-align: center;
+    margin-bottom: 32px;
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+
+  .round-result.show { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .round-result-text {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+  }
+
+  .round-result-text.win-p1 { color: var(--accent); }
+  .round-result-text.win-p2 { color: var(--accent2); }
+  .round-result-text.tie { color: var(--tie); }
+
+  /* ---- ROUNDS LOG ---- */
+  .rounds-log { margin-bottom: 32px; }
+
+  .rounds-log h3 {
+    font-family: 'Black Ops One', cursive;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .rounds-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .round-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .round-chip .chip-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .round-chip .chip-emojis { font-size: 1.1rem; display: block; margin-bottom: 4px; }
+
+  .round-chip .chip-result {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .round-chip.played-p1 { border-color: var(--accent); background: rgba(255,60,110,0.06); }
+  .round-chip.played-p2 { border-color: var(--accent2); background: rgba(0,229,255,0.06); }
+  .round-chip.played-tie { border-color: var(--tie); background: rgba(167,139,250,0.06); }
+  .round-chip.pending { opacity: 0.4; }
+
+  /* ---- GAME OVER ---- */
+  .game-over-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.92);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .game-over-overlay.show { display: flex; }
+
+  .game-over-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+    max-width: 460px;
+    width: 90%;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .game-over-label {
+    font-family: 'Black Ops One', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .game-over-winner {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    margin-bottom: 8px;
+  }
+
+  .game-over-winner.p1-wins { color: var(--accent); }
+  .game-over-winner.p2-wins { color: var(--accent2); }
+  .game-over-winner.draw { color: var(--tie); }
+
+  .game-over-score {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 36px;
+  }
+
+  .game-over-btns { display: flex; gap: 12px; justify-content: center; }
+
+  .go-btn {
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .go-btn.primary {
+    background: linear-gradient(135deg, var(--accent), #ff6b35);
+    color: #fff;
+  }
+
+  .go-btn.secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .go-btn:hover { transform: translateY(-2px); }
+
+  /* ---- HISTORY PAGE ---- */
+  #history-page { padding: 32px 20px; max-width: 1000px; margin: 0 auto; }
+  #history-page.page { display: none; }
+  #history-page.page.active { display: block; }
+
+  .history-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .history-header h2 {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .history-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .games-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .game-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .game-card:hover { border-color: var(--accent); }
+
+  .game-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .gc-players {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Black Ops One', cursive;
+    font-size: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .gc-p1 { color: var(--accent); }
+  .gc-p2 { color: var(--accent2); }
+  .gc-vs { color: var(--muted); font-size: 0.8rem; }
+
+  .gc-winner-badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .gc-winner-badge.p1-win { background: rgba(255,60,110,0.15); color: var(--accent); border: 1px solid var(--accent); }
+  .gc-winner-badge.p2-win { background: rgba(0,229,255,0.15); color: var(--accent2); border: 1px solid var(--accent2); }
+  .gc-winner-badge.draw { background: rgba(167,139,250,0.15); color: var(--tie); border: 1px solid var(--tie); }
+
+  .gc-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .gc-score {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.2rem;
+  }
+
+  .gc-score .s1 { color: var(--accent); }
+  .gc-score .sep { color: var(--muted); margin: 0 6px; }
+  .gc-score .s2 { color: var(--accent2); }
+
+  .game-card-rounds {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .gc-round {
+    background: var(--card);
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .gc-round-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .gc-round-picks { font-size: 1rem; display: block; margin-bottom: 3px; }
+
+  .gc-round-res {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .gc-round.r-p1 { background: rgba(255,60,110,0.06); }
+  .gc-round.r-p2 { background: rgba(0,229,255,0.06); }
+  .gc-round.r-tie { background: rgba(167,139,250,0.06); }
+
+  .no-games {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+
+  .no-games-icon { font-size: 4rem; display: block; margin-bottom: 16px; }
+  .no-games h3 { font-family: 'Black Ops One', cursive; font-size: 1.2rem; letter-spacing: 2px; margin-bottom: 8px; }
+
+  .refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+
+  .refresh-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  @media (max-width: 640px) {
+    .arena { grid-template-columns: 1fr; }
+    .vs-divider { padding-top: 0; flex-direction: row; }
+    .rounds-grid { grid-template-columns: repeat(3, 1fr); }
+    .game-card-rounds { grid-template-columns: repeat(3, 1fr); }
+    .score-block { padding: 12px 16px; min-width: 90px; }
+    nav { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚔️ RPS ARENA</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('setup')" id="nav-setup">PLAY</button>
+    <button class="nav-btn" onclick="showPage('history')" id="nav-history">HISTORY</button>
+  </div>
+</nav>
+
+<!-- SETUP PAGE -->
+<div id="setup-page" class="page active">
+  <div class="setup-title">
+    <span>ROCK</span> <span>&nbsp;</span> <span>PAPER</span><br>
+    <span style="color:var(--paper)">SCISSORS</span>
+  </div>
+  <p class="setup-sub">6 Rounds · 2 Players · 1 Winner</p>
+
+  <div class="setup-card">
+    <h3>⚡ Enter Player Names</h3>
+    <div class="player-input-group">
+      <div class="input-wrap">
+        <label class="player-label p1"><span class="badge">1</span>Player One</label>
+        <input class="player-input" id="p1-name" type="text" placeholder="Enter name..." maxlength="20"/>
+      </div>
+      <div class="input-wrap">
+        <label class="player-label p2"><span class="badge">2</span>Player Two</label>
+        <input class="player-input p2-field" id="p2-name" type="text" placeholder="Enter name..." maxlength="20"/>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startGame()">START GAME →</button>
+  </div>
+</div>
+
+<!-- GAME PAGE -->
+<div id="game-page" class="page">
+  <div class="game-header">
+    <div class="scoreboard">
+      <div class="score-block p1-score">
+        <div class="score-name p1" id="sb-p1-name">PLAYER 1</div>
+        <div class="score-num" id="sb-p1-score">0</div>
+      </div>
+      <div class="score-divider">:</div>
+      <div class="score-block p2-score">
+        <div class="score-name p2" id="sb-p2-name">PLAYER 2</div>
+        <div class="score-num" id="sb-p2-score">0</div>
+      </div>
+    </div>
+    <div class="round-indicator">
+      ROUND<span id="current-round-num">1</span><span style="color:var(--muted);font-size:1rem"> / 6</span>
+    </div>
+  </div>
+
+  <div id="round-result" class="round-result">
+    <div class="round-result-text" id="round-result-text"></div>
+  </div>
+
+  <div class="arena">
+    <!-- P1 -->
+    <div class="player-zone zone-p1">
+      <div class="player-zone-title" id="zone-p1-title">PLAYER 1</div>
+      <div class="choices" id="p1-choices">
+        <button class="choice-btn stone" onclick="selectChoice(1,'stone')">
+          <span class="choice-emoji">🪨</span>
+          <span class="choice-label">Stone</span>
+        </button>
+        <button class="choice-btn paper" onclick="selectChoice(1,'paper')">
+          <span class="choice-emoji">📄</span>
+          <span class="choice-label">Paper</span>
+        </button>
+        <button class="choice-btn scissors" onclick="selectChoice(1,'scissors')">
+          <span class="choice-emoji">✂️</span>
+          <span class="choice-label">Scissors</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- VS -->
+    <div class="vs-divider">
+      <div class="vs-text">VS</div>
+    </div>
+
+    <!-- P2 -->
+    <div class="player-zone zone-p2">
+      <div class="player-zone-title" id="zone-p2-title">PLAYER 2</div>
+      <div class="choices" id="p2-choices">
+        <button class="choice-btn stone" onclick="selectChoice(2,'stone')">
+          <span class="choice-emoji">🪨</span>
+          <span class="choice-label">Stone</span>
+        </button>
+        <button class="choice-btn paper" onclick="selectChoice(2,'paper')">
+          <span class="choice-emoji">📄</span>
+          <span class="choice-label">Paper</span>
+        </button>
+        <button class="choice-btn scissors" onclick="selectChoice(2,'scissors')">
+          <span class="choice-emoji">✂️</span>
+          <span class="choice-label">Scissors</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fight-wrap">
+    <button class="fight-btn" id="fight-btn" onclick="resolveRound()" disabled>SELECT BOTH PLAYERS</button>
+  </div>
+
+  <div class="rounds-log">
+    <h3>Round History</h3>
+    <div class="rounds-grid" id="rounds-grid"></div>
+  </div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="history-page" class="page">
+  <div class="history-header">
+    <h2>MATCH HISTORY</h2>
+    <span class="history-count" id="history-count">Loading...</span>
+    <button class="refresh-btn" onclick="loadHistory()">↻ Refresh</button>
+  </div>
+  <div id="games-list" class="games-list"></div>
+</div>
+
+<!-- GAME OVER OVERLAY -->
+<div class="game-over-overlay" id="game-over-overlay">
+  <div class="game-over-card">
+    <div class="game-over-label">🏆 Game Over</div>
+    <div class="game-over-winner" id="go-winner-text"></div>
+    <div class="game-over-score" id="go-score-text"></div>
+    <div class="game-over-btns">
+      <button class="go-btn secondary" onclick="showPage('setup')">NEW GAME</button>
+      <button class="go-btn primary" onclick="showPage('history')">VIEW HISTORY</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMOJI = { stone: '🪨', paper: '📄', scissors: '✂️' };
+const TOTAL_ROUNDS = 6;
+
+let state = {
+  p1Name: '', p2Name: '',
+  p1Score: 0, p2Score: 0,
+  currentRound: 1,
+  p1Choice: null, p2Choice: null,
+  rounds: []
+};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  if (page === 'setup') {
+    document.getElementById('setup-page').classList.add('active');
+    document.getElementById('nav-setup').classList.add('active');
+  } else if (page === 'game') {
+    document.getElementById('game-page').classList.add('active');
+    document.getElementById('nav-setup').classList.add('active');
+  } else if (page === 'history') {
+    document.getElementById('history-page').classList.add('active');
+    document.getElementById('nav-history').classList.add('active');
+    loadHistory();
+  }
+}
+
+function startGame() {
+  const p1 = document.getElementById('p1-name').value.trim();
+  const p2 = document.getElementById('p2-name').value.trim();
+  if (!p1 || !p2) { alert('Both players need names.'); return; }
+  if (p1 === p2) { alert('Player names must be different.'); return; }
+
+  state = { p1Name: p1, p2Name: p2, p1Score: 0, p2Score: 0, currentRound: 1, p1Choice: null, p2Choice: null, rounds: [] };
+
+  document.getElementById('sb-p1-name').textContent = p1.toUpperCase();
+  document.getElementById('sb-p2-name').textContent = p2.toUpperCase();
+  document.getElementById('zone-p1-title').textContent = p1.toUpperCase();
+  document.getElementById('zone-p2-title').textContent = p2.toUpperCase();
+
+  updateScoreboard();
+  renderRoundsGrid();
+  showPage('game');
+  resetRoundUI();
+}
+
+function selectChoice(player, choice) {
+  if (player === 1) {
+    state.p1Choice = choice;
+    document.querySelectorAll('#p1-choices .choice-btn').forEach(b => {
+      b.classList.remove('selected');
+      if (b.classList.contains(choice)) b.classList.add('selected');
+    });
+  } else {
+    state.p2Choice = choice;
+    document.querySelectorAll('#p2-choices .choice-btn').forEach(b => {
+      b.classList.remove('selected');
+      if (b.classList.contains(choice)) b.classList.add('selected');
+    });
+  }
+
+  const fightBtn = document.getElementById('fight-btn');
+  if (state.p1Choice && state.p2Choice) {
+    fightBtn.disabled = false;
+    fightBtn.textContent = 'FIGHT!';
+  } else {
+    fightBtn.disabled = true;
+    fightBtn.textContent = state.p1Choice ? `${state.p2Name.toUpperCase()} SELECT...` : `${state.p1Name.toUpperCase()} SELECT...`;
+  }
+}
+
+function getWinner(c1, c2) {
+  if (c1 === c2) return 'tie';
+  if ((c1 === 'stone' && c2 === 'scissors') ||
+      (c1 === 'scissors' && c2 === 'paper') ||
+      (c1 === 'paper' && c2 === 'stone')) return 'p1';
+  return 'p2';
+}
+
+function resolveRound() {
+  const { p1Choice, p2Choice, p1Name, p2Name, currentRound } = state;
+  const result = getWinner(p1Choice, p2Choice);
+
+  // Update scores
+  if (result === 'p1') state.p1Score++;
+  if (result === 'p2') state.p2Score++;
+
+  // Store round
+  state.rounds.push({ round: currentRound, p1: p1Choice, p2: p2Choice, result });
+
+  // Show round result
+  const resultEl = document.getElementById('round-result');
+  const resultText = document.getElementById('round-result-text');
+  resultEl.classList.add('show');
+
+  if (result === 'tie') {
+    resultEl.style.borderColor = 'var(--tie)';
+    resultText.className = 'round-result-text tie';
+    resultText.textContent = `TIE — Both chose ${p1Choice}!`;
+  } else if (result === 'p1') {
+    resultEl.style.borderColor = 'var(--accent)';
+    resultText.className = 'round-result-text win-p1';
+    resultText.textContent = `${p1Name.toUpperCase()} WINS! ${EMOJI[p1Choice]} beats ${EMOJI[p2Choice]}`;
+  } else {
+    resultEl.style.borderColor = 'var(--accent2)';
+    resultText.className = 'round-result-text win-p2';
+    resultText.textContent = `${p2Name.toUpperCase()} WINS! ${EMOJI[p2Choice]} beats ${EMOJI[p1Choice]}`;
+  }
+
+  updateScoreboard();
+  renderRoundsGrid();
+
+  // Disable all buttons
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  document.getElementById('fight-btn').disabled = true;
+
+  state.currentRound++;
+
+  if (state.currentRound > TOTAL_ROUNDS) {
+    setTimeout(endGame, 1200);
+  } else {
+    document.getElementById('current-round-num').textContent = state.currentRound;
+    setTimeout(resetRoundUI, 1200);
+  }
+}
+
+function resetRoundUI() {
+  state.p1Choice = null;
+  state.p2Choice = null;
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('selected');
+  });
+  const fightBtn = document.getElementById('fight-btn');
+  fightBtn.disabled = true;
+  fightBtn.textContent = 'SELECT BOTH PLAYERS';
+  document.getElementById('round-result').classList.remove('show');
+}
+
+function updateScoreboard() {
+  document.getElementById('sb-p1-score').textContent = state.p1Score;
+  document.getElementById('sb-p2-score').textContent = state.p2Score;
+  document.getElementById('current-round-num').textContent = Math.min(state.currentRound, TOTAL_ROUNDS);
+}
+
+function renderRoundsGrid() {
+  const grid = document.getElementById('rounds-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= TOTAL_ROUNDS; i++) {
+    const chip = document.createElement('div');
+    chip.className = 'round-chip';
+    const played = state.rounds.find(r => r.round === i);
+    if (played) {
+      let cls = played.result === 'p1' ? 'played-p1' : played.result === 'p2' ? 'played-p2' : 'played-tie';
+      chip.classList.add(cls);
+      const resLabel = played.result === 'p1' ? state.p1Name : played.result === 'p2' ? state.p2Name : 'TIE';
+      chip.innerHTML = `
+        <span class="chip-num">R${i}</span>
+        <span class="chip-emojis">${EMOJI[played.p1]}${EMOJI[played.p2]}</span>
+        <span class="chip-result" style="color:${played.result==='p1'?'var(--accent)':played.result==='p2'?'var(--accent2)':'var(--tie)'}">${resLabel}</span>`;
+    } else {
+      chip.classList.add('pending');
+      chip.innerHTML = `<span class="chip-num">R${i}</span><span class="chip-emojis">·</span><span class="chip-result">—</span>`;
+    }
+    grid.appendChild(chip);
+  }
+}
+
+async function endGame() {
+  const { p1Name, p2Name, p1Score, p2Score, rounds } = state;
+  let winner, winnerClass;
+  if (p1Score > p2Score) { winner = `${p1Name} Wins!`; winnerClass = 'p1-wins'; }
+  else if (p2Score > p1Score) { winner = `${p2Name} Wins!`; winnerClass = 'p2-wins'; }
+  else { winner = "It's a Draw!"; winnerClass = 'draw'; }
+
+  document.getElementById('go-winner-text').textContent = winner;
+  document.getElementById('go-winner-text').className = `game-over-winner ${winnerClass}`;
+  document.getElementById('go-score-text').textContent = `${p1Name} ${p1Score} — ${p2Score} ${p2Name}`;
+  document.getElementById('game-over-overlay').classList.add('show');
+
+  // Save to DB
+  try {
+    await fetch('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        player1_name: p1Name,
+        player2_name: p2Name,
+        player1_score: p1Score,
+        player2_score: p2Score,
+        winner: winner,
+        rounds: rounds
+      })
+    });
+  } catch(e) {
+    console.error('Failed to save game:', e);
+  }
+}
+
+// Close overlay when clicking outside card
+document.getElementById('game-over-overlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+// Override showPage to close overlay and reset
+const _origShowPage = showPage;
+window.showPage = function(page) {
+  document.getElementById('game-over-overlay').classList.remove('show');
+  _origShowPage(page);
+};
+
+async function loadHistory() {
+  const container = document.getElementById('games-list');
+  const countEl = document.getElementById('history-count');
+  container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">Loading...</p>';
+
+  try {
+    const res = await fetch('/api/games');
+    const games = await res.json();
+    countEl.textContent = `${games.length} Games Played`;
+
+    if (games.length === 0) {
+      container.innerHTML = `
+        <div class="no-games">
+          <span class="no-games-icon">🎮</span>
+          <h3>No Games Yet</h3>
+          <p>Play your first game to see it here.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = '';
+    games.forEach(game => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+
+      let winBadgeClass = 'draw', winBadgeText = 'DRAW';
+      if (game.player1_score > game.player2_score) { winBadgeClass = 'p1-win'; winBadgeText = `${game.player1_name} wins`; }
+      else if (game.player2_score > game.player1_score) { winBadgeClass = 'p2-win'; winBadgeText = `${game.player2_name} wins`; }
+
+      const date = new Date(game.played_at + 'Z');
+      const dateStr = date.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+      let roundsHTML = '';
+      for (let i = 1; i <= TOTAL_ROUNDS; i++) {
+        const r = game.rounds.find(x => x.round === i);
+        if (r) {
+          const rClass = r.result === 'p1' ? 'r-p1' : r.result === 'p2' ? 'r-p2' : 'r-tie';
+          const rName = r.result === 'p1' ? game.player1_name : r.result === 'p2' ? game.player2_name : 'TIE';
+          const rColor = r.result === 'p1' ? 'var(--accent)' : r.result === 'p2' ? 'var(--accent2)' : 'var(--tie)';
+          roundsHTML += `<div class="gc-round ${rClass}">
+            <span class="gc-round-num">R${i}</span>
+            <span class="gc-round-picks">${EMOJI[r.p1]}${EMOJI[r.p2]}</span>
+            <span class="gc-round-res" style="color:${rColor}">${rName}</span>
+          </div>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="game-card-header">
+          <div class="gc-players">
+            <span class="gc-p1">${game.player1_name.toUpperCase()}</span>
+            <span class="gc-vs">VS</span>
+            <span class="gc-p2">${game.player2_name.toUpperCase()}</span>
+          </div>
+          <span class="gc-winner-badge ${winBadgeClass}">${winBadgeText}</span>
+          <div class="gc-score"><span class="s1">${game.player1_score}</span><span class="sep">:</span><span class="s2">${game.player2_score}</span></div>
+          <div class="gc-meta">${dateStr}</div>
+        </div>
+        <div class="game-card-rounds">${roundsHTML}</div>`;
+
+      container.appendChild(card);
+    });
+  } catch(e) {
+    container.innerHTML = '<p style="color:var(--lose);text-align:center;padding:40px">Failed to load games. Is the server running?</p>';
+    countEl.textContent = '';
+  }
+}
+</script>
+</body>
+</html>
